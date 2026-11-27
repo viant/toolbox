@@ -595,7 +595,10 @@ func Process2DSliceInBatches(slice [][]interface{}, size int, handler func(batch
 		panic("batch size must be positive")
 	}
 	for len(slice) > 0 {
-		count := min(size, len(slice))
+		count := size
+		if count > len(slice) {
+			count = len(slice)
+		}
 		handler(slice[:count])
 		slice = slice[count:]
 	}
