@@ -589,20 +589,15 @@ func MapKeysToStringSlice(sourceMap interface{}) []string {
 	return keys
 }
 
-// Process2DSliceInBatches iterates over any 2 dimensional slice, it calls handler with batch.
+// Process2DSliceInBatches calls handler once per nonempty batch.
 func Process2DSliceInBatches(slice [][]interface{}, size int, handler func(batchedSlice [][]interface{})) {
-	batchCount := (len(slice) / size) + 1
-	fromIndex, toIndex := 0, 0
-
-	for i := 0; i < batchCount; i++ {
-		toIndex = size * (i + 1)
-		isLastBatch := toIndex >= len(slice)
-		if isLastBatch {
-			toIndex = len(slice)
-		}
-		handler(slice[fromIndex:toIndex])
-		fromIndex = toIndex
-
+	if size <= 0 {
+		panic("batch size must be positive")
+	}
+	for len(slice) > 0 {
+		count := min(size, len(slice))
+		handler(slice[:count])
+		slice = slice[count:]
 	}
 }
 
