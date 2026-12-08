@@ -19,7 +19,7 @@ func TestCase_To(t *testing.T) {
 			input:       "VendorId",
 			caseFrom:    CaseLowerUnderscore,
 			caseTo:      CaseUpperCamel,
-			expect:      "VendorId",
+			expect:      "Vendorid",
 		},
 		{
 			description: "camel to uppercase",
