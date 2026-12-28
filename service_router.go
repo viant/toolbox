@@ -7,6 +7,7 @@ import (
 	"io/ioutil"
 	"net"
 	"net/http"
+	"net/url"
 	"reflect"
 	"strings"
 	"time"
@@ -128,10 +129,19 @@ func (sr ServiceRouting) extractParameters(request *http.Request, response http.
 	for _, name := range sr.Parameters {
 		value, found := uriParameters[name]
 		if found {
-			if strings.Contains(value, ",") {
-				result[name] = strings.Split(value, ",")
+			// Split before unescaping so an encoded comma stays part of the value.
+			parts := strings.Split(value, ",")
+			for i, part := range parts {
+				decoded, err := url.PathUnescape(part)
+				if err != nil {
+					return nil, err
+				}
+				parts[i] = decoded
+			}
+			if len(parts) == 1 {
+				result[name] = parts[0]
 			} else {
-				result[name] = value
+				result[name] = parts
 			}
 			continue
 		}
